@@ -41,13 +41,10 @@ export function useMeetingPlayer() {
     if (!audioElement) return;
 
     function handleTimeUpdate() {
-    if (!audioElement) return;
-    setCurrentTime(audioElement.currentTime);
+      setCurrentTime(audioElement.currentTime);
     }
-
     function handleLoadedMetadata() {
-    if (!audioElement) return;
-    setDuration(audioElement.duration);
+      setDuration(audioElement.duration);
     }
     function handlePlay() {
       setIsPlaying(true);
@@ -85,7 +82,14 @@ export function useMeetingPlayer() {
     const audioElement = audioRef.current;
     if (!audioElement) return;
     audioElement.currentTime = seconds;
-    audioElement.play();
+    // play() returns a Promise that rejects if the browser blocks
+    // it (e.g. autoplay restrictions). We catch that rejection so it
+    // doesn't surface as an unhandled promise rejection in the
+    // console - clicking a transcript line should still visually
+    // seek even if playback itself can't start for some reason.
+    audioElement.play().catch((error) => {
+      console.warn("Playback could not start:", error);
+    });
   }, []);
 
   function togglePlay() {

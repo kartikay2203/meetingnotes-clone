@@ -118,6 +118,16 @@ def seed_database():
                 transcript_text=sample["transcript_text"],
             )
             new_meeting = meeting_service.create_meeting(db, meeting_data)
+
+            # Attach the placeholder audio file (FR7). This is set
+            # here rather than as part of MeetingCreate/create_meeting
+            # because real audio upload/recording is out of scope
+            # (Phase 1) - every seeded meeting simply points at the
+            # same sample file, served by the Next.js frontend from
+            # its public/ folder.
+            new_meeting.audio_url = "/sample-audio.wav"
+            db.commit()
+
             created_meetings.append(new_meeting)
             print(f"Created meeting: {new_meeting.title}")
 
