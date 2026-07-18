@@ -42,6 +42,14 @@ def create_meeting(db: Session, meeting_data: MeetingCreate) -> Meeting:
         duration_seconds=0,  # updated below if a transcript is provided
     )
 
+    # Add the new meeting to the session immediately, before linking
+    # any related objects to it. This fixes a SQLAlchemy warning that
+    # occurs when relationships (like participants) are attached to
+    # an object the session isn't tracking yet - the meeting doesn't
+    # need to be saved to the database yet, just registered with the
+    # session so SQLAlchemy can correctly track its relationships.
+    db.add(new_meeting)
+
     # Step 2: attach participants, using find-or-create so the same
     # name is never duplicated across meetings (see helper below).
     for name in meeting_data.participants:
@@ -77,12 +85,12 @@ def create_meeting(db: Session, meeting_data: MeetingCreate) -> Meeting:
                 KeyTopic(title=title, start_time_seconds=timestamp)
             )
 
-    # Step 4: save everything in one transaction. Because we built
-    # all the related objects above using relationship attributes
-    # (new_meeting.transcript_lines.append(...), etc.) instead of
-    # creating them separately, SQLAlchemy saves the meeting AND all
-    # of its children together when we add just the parent.
-    db.add(new_meeting)
+    # Step 4: save everything in one transaction. new_meeting was
+    # already registered with the session in Step 1 above, and
+    # because we built all the related objects using relationship
+    # attributes (new_meeting.transcript_lines.append(...), etc.)
+    # instead of creating them separately, committing now saves the
+    # meeting AND all of its children together.
     db.commit()
     db.refresh(new_meeting)
 

@@ -77,7 +77,7 @@ app.add_middleware(
     CORSMiddleware,
     allow_origins=[
         "http://localhost:3000",
-        "https://your-frontend-app.vercel.app",
+        "https://meetingnotes-clone-three.vercel.app",
     ],
     allow_credentials=True,
     allow_methods=["*"],
