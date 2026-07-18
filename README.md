@@ -8,7 +8,7 @@ This project is a simplified clone of Fireflies.ai built using **Next.js** for t
 https://meetingnotes-clone-three.vercel.app
 
 **Backend:**  
-https://meetingnotes-clone.onrender.com
+https://meetingnotes-clone.onrender.com/docs#/
 
 **API Documentation:**  
 https://meetingnotes-clone.onrender.com/docs
