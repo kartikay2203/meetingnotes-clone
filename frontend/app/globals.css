@@ -1,0 +1,50 @@
+@import "tailwindcss";
+
+/*
+  Design tokens for our Fireflies-clone visual identity (Phase 6).
+  Tailwind v4 reads variables declared inside @theme and turns them
+  into utility classes automatically - e.g. --color-accent below
+  becomes usable as bg-accent, text-accent, border-accent anywhere
+  in our components, without any tailwind.config file.
+*/
+@theme {
+  /* Primary purple/indigo accent - Fireflies' signature color.
+     Used for primary buttons, active states, links, and the
+     active-transcript-line highlight. */
+  --color-accent: #6e56cf;
+  --color-accent-hover: #5d47b8;
+  --color-accent-light: #f1eefb; /* soft tint, used for active/selected backgrounds */
+
+  /* Neutral palette - clean, light, productivity-focused (not stark
+     white/black - a very slightly warm off-white reads calmer for a
+     tool people stare at for long meetings). */
+  --color-background: #ffffff;
+  --color-surface: #f7f7f9; /* panel/card backgrounds, sidebar */
+  --color-border: #e5e5ea;
+
+  --color-text-primary: #1a1a2e;
+  --color-text-secondary: #6b6b7b;
+  --color-text-muted: #9a9aa8;
+
+  /* Semantic colors */
+  --color-success: #22c55e; /* completed action items */
+  --color-danger: #ef4444; /* delete actions */
+
+  /* Type scale */
+  --font-sans:
+    -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
+}
+
+body {
+  background: var(--color-background);
+  color: var(--color-text-primary);
+  font-family: var(--font-sans);
+}
+
+/* Visible keyboard focus - accessibility floor mentioned in our
+   design guidance. Browsers' default focus outline is often too
+   subtle or gets removed by resets; this makes sure it's never lost. */
+:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
