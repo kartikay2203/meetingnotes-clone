@@ -15,15 +15,45 @@ in routers/.
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.database import engine, Base
+from app.database import engine, Base, SessionLocal
 from app import models  # noqa: F401  (import needed so Base.metadata
                           # knows about every table - see models/__init__.py)
+from app.models.meeting import Meeting
 from app.routers import meetings, transcript, action_items
 
 # Create all tables defined by our models, if they don't already
 # exist in meetings.db. This is safe to run every time the app
 # starts - it does nothing to tables that already exist.
 Base.metadata.create_all(bind=engine)
+
+
+def seed_if_empty():
+    """
+    Automatically populates the database with sample data on startup,
+    but ONLY if it's currently empty (zero meetings).
+
+    Why this exists: our hosting platform's free tier (Render) does
+    not provide shell/SSH access, so we can't manually run
+    "python -m app.seed.seed_data" after each deploy the way we do
+    locally. Checking "is the database empty?" on every startup and
+    seeding only when needed solves this without requiring shell
+    access on any platform - it's a no-op on every restart after the
+    first one, since the database won't be empty anymore.
+    """
+    db = SessionLocal()
+    try:
+        meeting_count = db.query(Meeting).count()
+        if meeting_count == 0:
+            # Imported here (not at the top of the file) to avoid
+            # loading the seed script's dependencies on every single
+            # request - we only need it this one time, if at all.
+            from app.seed.seed_data import seed_database
+            seed_database()
+    finally:
+        db.close()
+
+
+seed_if_empty()
 
 app = FastAPI(
     title="Fireflies Clone API",
