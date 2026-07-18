@@ -41,10 +41,12 @@ export function useMeetingPlayer() {
     if (!audioElement) return;
 
     function handleTimeUpdate() {
-      setCurrentTime(audioElement.currentTime);
+      if (!audioRef.current) return;
+      setCurrentTime(audioRef.current.currentTime);
     }
     function handleLoadedMetadata() {
-      setDuration(audioElement.duration);
+      if (!audioRef.current) return;
+      setDuration(audioRef.current.duration);
     }
     function handlePlay() {
       setIsPlaying(true);
